@@ -1,0 +1,21 @@
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>
+        <strong>{{ title }}</strong>
+        <p>Gestão financeira pessoal</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="side-nav" aria-label="Principal">
+      <a routerLink="/credit-card-imports" routerLinkActive="active">Fatura CSV</a>
+    </nav>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

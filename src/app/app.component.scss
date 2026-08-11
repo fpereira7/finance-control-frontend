@@ -1,0 +1,91 @@
+.app-shell {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top left, rgba(37, 99, 235, 0.16), transparent 32%),
+    linear-gradient(180deg, #f4f7fc 0%, #e8eef8 100%);
+}
+
+.topbar {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid rgba(30, 64, 175, 0.1);
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(10px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.brand-mark {
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 0.8rem;
+  background: linear-gradient(145deg, #1e3a8a, #3b82f6);
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.28);
+}
+
+.brand strong {
+  display: block;
+  color: #0f172a;
+  font-size: 1.05rem;
+}
+
+.brand p {
+  margin: 0.1rem 0 0;
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.layout {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem 1.25rem 2rem;
+}
+
+.side-nav {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+}
+
+.side-nav a {
+  white-space: nowrap;
+  padding: 0.7rem 1rem;
+  border-radius: 999px;
+  color: #1e3a8a;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(30, 64, 175, 0.12);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.side-nav a.active {
+  color: #fff;
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+.content {
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+    align-items: start;
+    gap: 1.5rem;
+    padding: 1.5rem 2rem 2.5rem;
+  }
+
+  .side-nav {
+    position: sticky;
+    top: 1.5rem;
+    flex-direction: column;
+  }
+
+  .side-nav a {
+    border-radius: 0.8rem;
+  }
+}

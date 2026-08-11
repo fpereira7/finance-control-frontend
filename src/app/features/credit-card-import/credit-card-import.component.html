@@ -1,0 +1,82 @@
+<section class="import-page">
+  <header class="page-header">
+    <p class="eyebrow">Fatura do cartão</p>
+    <h1>Importar CSV</h1>
+    <p class="subtitle">
+      Envie o extrato exportado pelo banco. Valores negativos (pagamento recebido) são ignorados automaticamente.
+    </p>
+  </header>
+
+  <div class="panel">
+    <label class="dropzone" [class.has-file]="!!selectedFile()">
+      <input
+        #fileInput
+        type="file"
+        accept=".csv,text/csv"
+        (change)="onFileSelected($event)"
+      />
+      <span class="dropzone-title">
+        {{ selectedFile() ? selectedFile()!.name : 'Escolha um arquivo .csv' }}
+      </span>
+      <span class="dropzone-hint">
+        {{ selectedFile() ? formatBytes(selectedFile()!.size) : 'Clique para selecionar o arquivo da fatura' }}
+      </span>
+    </label>
+
+    <div class="actions">
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="!selectedFile() || loading()"
+        (click)="importFile()"
+      >
+        {{ loading() ? 'Importando...' : 'Importar fatura' }}
+      </button>
+      <button
+        type="button"
+        class="btn btn-ghost"
+        [disabled]="loading() || (!selectedFile() && !result() && !errorMessage())"
+        (click)="clearSelection(fileInput)"
+      >
+        Limpar
+      </button>
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-error" role="alert">
+      <strong>Erro na importação</strong>
+      <p>{{ errorMessage() }}</p>
+    </div>
+  }
+
+  @if (result(); as importResult) {
+    <div class="alert alert-success" role="status">
+      <strong>Importação concluída</strong>
+      <p>O resumo da fatura foi processado com sucesso.</p>
+    </div>
+
+    <div class="summary-grid">
+      <article class="summary-card">
+        <span class="label">Arquivo</span>
+        <strong>{{ importResult.fileName }}</strong>
+      </article>
+      <article class="summary-card">
+        <span class="label">Batch</span>
+        <strong>#{{ importResult.importBatchId }}</strong>
+      </article>
+      <article class="summary-card accent">
+        <span class="label">Linhas importadas</span>
+        <strong>{{ importResult.rowsImported }}</strong>
+      </article>
+      <article class="summary-card">
+        <span class="label">Linhas ignoradas</span>
+        <strong>{{ importResult.rowsSkipped }}</strong>
+      </article>
+      <article class="summary-card wide">
+        <span class="label">Importado em</span>
+        <strong>{{ importResult.importedAt | date: 'dd/MM/yyyy HH:mm' }}</strong>
+      </article>
+    </div>
+  }
+</section>
