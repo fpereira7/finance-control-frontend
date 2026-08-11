@@ -63,3 +63,16 @@ input {
   color: #1e3a8a;
   background: rgba(37, 99, 235, 0.08);
 }
+
+.btn-danger {
+  color: #fff;
+  background: linear-gradient(135deg, #b91c1c, #dc2626);
+  box-shadow: 0 10px 20px rgba(220, 38, 38, 0.2);
+}
+
+a.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}

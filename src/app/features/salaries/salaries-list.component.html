@@ -1,0 +1,88 @@
+<section class="salaries-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Receitas</p>
+      <h1>Salários</h1>
+      <p class="subtitle">Cadastre e acompanhe pagamentos CLT e PJ.</p>
+    </div>
+    <a class="btn btn-primary" routerLink="/salaries/new">Novo salário</a>
+  </header>
+
+  <div class="panel filters">
+    <label>
+      <span>Ano</span>
+      <input type="number" [(ngModel)]="filterYear" min="1900" max="2100" />
+    </label>
+    <label>
+      <span>Mês</span>
+      <select [(ngModel)]="filterMonth">
+        <option [ngValue]="null">Todos</option>
+        @for (month of months; track month.value) {
+          <option [ngValue]="month.value">{{ month.label }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      <span>Tipo</span>
+      <select [(ngModel)]="filterType">
+        <option value="">Todos</option>
+        <option value="CLT">CLT</option>
+        <option value="PJ">PJ</option>
+      </select>
+    </label>
+    <label>
+      <span>Status</span>
+      <select [(ngModel)]="filterStatus">
+        <option value="">Todos</option>
+        <option value="PENDING">Pendente</option>
+        <option value="RECEIVED">Recebido</option>
+      </select>
+    </label>
+    <div class="filter-actions">
+      <button type="button" class="btn btn-primary" [disabled]="loading()" (click)="loadSalaries()">
+        Filtrar
+      </button>
+      <button type="button" class="btn btn-ghost" [disabled]="loading()" (click)="clearFilters()">
+        Limpar
+      </button>
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-error" role="alert">
+      <strong>Erro</strong>
+      <p>{{ errorMessage() }}</p>
+    </div>
+  }
+
+  @if (loading()) {
+    <p class="state-message">Carregando...</p>
+  } @else if (salaries().length === 0) {
+    <p class="state-message">Nenhum salário encontrado para os filtros selecionados.</p>
+  } @else {
+    <div class="salary-grid">
+      @for (salary of salaries(); track salary.id) {
+        <article class="salary-card">
+          <div class="salary-card-top">
+            <span class="badge type">{{ salary.type }}</span>
+            <span class="badge" [class.received]="salary.status === 'RECEIVED'" [class.pending]="salary.status === 'PENDING'">
+              {{ statusLabel(salary.status) }}
+            </span>
+          </div>
+          <h2>{{ salary.description || 'Sem descrição' }}</h2>
+          <p class="amount">{{ salary.amount | currency: 'BRL' }}</p>
+          <p class="meta">Pagamento em {{ salary.paymentDate | date: 'dd/MM/yyyy' }}</p>
+          <div class="card-actions">
+            <a class="btn btn-ghost" [routerLink]="['/salaries', salary.id, 'edit']">Editar</a>
+            @if (salary.status === 'PENDING') {
+              <button type="button" class="btn btn-ghost" (click)="markAsReceived(salary)">
+                Marcar recebido
+              </button>
+            }
+            <button type="button" class="btn btn-danger" (click)="deleteSalary(salary)">Excluir</button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>
