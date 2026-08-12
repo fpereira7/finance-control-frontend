@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CreditCardImportService } from '../../core/services/credit-card-import.service';
 import {
@@ -10,7 +10,7 @@ import {
 @Component({
   selector: 'app-credit-card-import',
   standalone: true,
-  imports: [DatePipe],
+  imports: [DatePipe, DecimalPipe],
   templateUrl: './credit-card-import.component.html',
   styleUrl: './credit-card-import.component.scss'
 })

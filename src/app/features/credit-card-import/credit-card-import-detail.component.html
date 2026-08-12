@@ -1,0 +1,62 @@
+<section class="detail-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Cartão de crédito</p>
+      <h1>Detalhe da fatura</h1>
+      <p class="subtitle">Visualização dos gastos importados neste arquivo CSV.</p>
+    </div>
+    <a class="btn btn-ghost" routerLink="/summary">Voltar ao resumo</a>
+  </header>
+
+  @if (errorMessage()) {
+    <div class="alert alert-error" role="alert">
+      <strong>Erro</strong>
+      <p>{{ errorMessage() }}</p>
+    </div>
+  }
+
+  @if (loading()) {
+    <p class="state-message">Carregando...</p>
+  }
+
+  @if (!loading() && detail(); as data) {
+    <div class="panel summary">
+      <div>
+        <span class="label">Arquivo</span>
+        <strong>{{ data.fileName }}</strong>
+      </div>
+      <div>
+        <span class="label">Importado em</span>
+        <strong>{{ data.importedAt | date: 'dd/MM/yyyy HH:mm' }}</strong>
+      </div>
+      <div>
+        <span class="label">Mês de referência</span>
+        <strong>{{ data.referenceMonth | number: '2.0-0' }}/{{ data.referenceYear }}</strong>
+      </div>
+      <div>
+        <span class="label">Total do arquivo</span>
+        <strong class="amount">{{ data.totalAmount | currency: 'BRL' }}</strong>
+      </div>
+      <div>
+        <span class="label">Lançamentos</span>
+        <strong>{{ data.rowsImported }} ({{ data.rowsSkipped }} ignorados)</strong>
+      </div>
+    </div>
+
+    @if (data.transactions.length === 0) {
+      <p class="state-message">Este arquivo não possui lançamentos.</p>
+    } @else {
+      <div class="transactions">
+        @for (transaction of data.transactions; track transaction.id) {
+          <article class="transaction-row">
+            <div>
+              <strong>{{ transaction.title }}</strong>
+              <p>{{ transaction.transactionDate | date: 'dd/MM/yyyy' }}</p>
+            </div>
+            <span class="amount">{{ transaction.amount | currency: 'BRL' }}</span>
+          </article>
+        }
+      </div>
+    }
+  }
+</section>

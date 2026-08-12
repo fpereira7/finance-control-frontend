@@ -1,0 +1,43 @@
+<section class="imports-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Cartão de crédito</p>
+      <h1>Faturas do mês</h1>
+      <p class="subtitle">
+        Extratos com mês de referência {{ monthLabel() }}/{{ year }} (pelo nome do arquivo).
+        Clique em um arquivo para ver todos os gastos daquele import.
+      </p>
+    </div>
+    <a class="btn btn-ghost" routerLink="/summary">Voltar ao resumo</a>
+  </header>
+
+  @if (errorMessage()) {
+    <div class="alert alert-error" role="alert">
+      <strong>Erro</strong>
+      <p>{{ errorMessage() }}</p>
+    </div>
+  }
+
+  @if (loading()) {
+    <p class="state-message">Carregando...</p>
+  } @else if (imports().length === 0) {
+    <p class="state-message">Nenhuma fatura importada para este mês de referência.</p>
+  } @else {
+    <div class="import-grid">
+      @for (item of imports(); track item.importBatchId) {
+        <a class="import-card" [routerLink]="['/credit-card-imports', item.importBatchId, 'view']">
+          <div class="import-card-top">
+            <span class="badge">CSV</span>
+            <span class="meta">{{ item.importedAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+          <h2>{{ item.fileName }}</h2>
+          <p class="amount">{{ item.totalAmount | currency: 'BRL' }}</p>
+          <p class="meta">
+            Ref. {{ item.referenceMonth | number: '2.0-0' }}/{{ item.referenceYear }}
+            · {{ item.rowsImported }} lançamentos · {{ item.rowsSkipped }} ignorados
+          </p>
+        </a>
+      }
+    </div>
+  }
+</section>

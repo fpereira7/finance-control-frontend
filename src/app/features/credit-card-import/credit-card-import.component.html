@@ -3,7 +3,8 @@
     <p class="eyebrow">Fatura do cartão</p>
     <h1>Importar CSV</h1>
     <p class="subtitle">
-      Envie o extrato exportado pelo banco. Valores negativos (pagamento recebido) são ignorados automaticamente.
+      Envie o extrato exportado pelo banco. O nome do arquivo deve incluir o mês da fatura
+      (ex.: <code>bradesco_2026-07-15.csv</code>). Valores negativos (pagamento recebido) são ignorados.
     </p>
   </header>
 
@@ -64,6 +65,10 @@
       <article class="summary-card">
         <span class="label">Batch</span>
         <strong>#{{ importResult.importBatchId }}</strong>
+      </article>
+      <article class="summary-card">
+        <span class="label">Mês de referência</span>
+        <strong>{{ importResult.referenceMonth | number: '2.0-0' }}/{{ importResult.referenceYear }}</strong>
       </article>
       <article class="summary-card accent">
         <span class="label">Linhas importadas</span>

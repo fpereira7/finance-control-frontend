@@ -1,0 +1,52 @@
+export type ExpenseCategory =
+  | 'RENT'
+  | 'ENERGY'
+  | 'GAS'
+  | 'WATER'
+  | 'INTERNET'
+  | 'PHONE'
+  | 'INSURANCE'
+  | 'EDUCATION'
+  | 'HEALTH'
+  | 'TRANSPORT'
+  | 'OTHER';
+
+export type PaymentStatus = 'PAID' | 'PENDING';
+
+export interface MonthlyExpense {
+  id: number;
+  category: ExpenseCategory;
+  amount: number;
+  dueDate: string;
+  paymentStatus: PaymentStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MonthlyExpenseRequest {
+  category: ExpenseCategory;
+  amount: number;
+  dueDate: string;
+  paymentStatus: PaymentStatus;
+}
+
+export interface MonthlyExpenseFilters {
+  category?: ExpenseCategory | '';
+  status?: PaymentStatus | '';
+  year?: number | null;
+  month?: number | null;
+}
+
+export const EXPENSE_CATEGORY_OPTIONS: { value: ExpenseCategory; label: string }[] = [
+  { value: 'RENT', label: 'Aluguel' },
+  { value: 'ENERGY', label: 'Energia' },
+  { value: 'GAS', label: 'Gás' },
+  { value: 'WATER', label: 'Água' },
+  { value: 'INTERNET', label: 'Internet' },
+  { value: 'PHONE', label: 'Telefone' },
+  { value: 'INSURANCE', label: 'Seguro' },
+  { value: 'EDUCATION', label: 'Educação' },
+  { value: 'HEALTH', label: 'Saúde' },
+  { value: 'TRANSPORT', label: 'Transporte' },
+  { value: 'OTHER', label: 'Outros' }
+];

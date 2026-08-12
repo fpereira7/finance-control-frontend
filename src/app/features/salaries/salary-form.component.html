@@ -2,13 +2,26 @@
   <header class="page-header">
     <p class="eyebrow">Receitas</p>
     <h1>{{ isEditMode ? 'Editar salário' : 'Novo salário' }}</h1>
-    <p class="subtitle">Informe tipo, valor líquido, data de pagamento e status.</p>
+    <p class="subtitle">
+      @if (isEditMode) {
+        Atualize tipo, valor líquido, data de pagamento e status.
+      } @else {
+        Adicione vários salários nesta tela e volte à lista quando terminar.
+      }
+    </p>
   </header>
 
   @if (errorMessage()) {
     <div class="alert alert-error" role="alert">
       <strong>Erro</strong>
       <p>{{ errorMessage() }}</p>
+    </div>
+  }
+
+  @if (successMessage()) {
+    <div class="alert alert-success" role="status">
+      <strong>Sucesso</strong>
+      <p>{{ successMessage() }}</p>
     </div>
   }
 
@@ -52,9 +65,45 @@
 
     <div class="form-actions">
       <button type="submit" class="btn btn-primary" [disabled]="loading()">
-        {{ loading() ? 'Salvando...' : 'Salvar' }}
+        @if (loading()) {
+          Salvando...
+        } @else if (isEditMode) {
+          Salvar
+        } @else {
+          Adicionar salário
+        }
       </button>
-      <a class="btn btn-ghost" routerLink="/salaries">Cancelar</a>
+      @if (isEditMode) {
+        <a class="btn btn-ghost" routerLink="/salaries">Cancelar</a>
+      } @else {
+        <a class="btn btn-ghost" routerLink="/salaries">Voltar para salários</a>
+      }
     </div>
   </form>
+
+  @if (!isEditMode && sessionSalaries().length > 0) {
+    <section class="panel session-summary" aria-live="polite">
+      <div class="session-summary-header">
+        <div>
+          <h2>Salários adicionados nesta sessão</h2>
+          <p>{{ sessionSalaries().length }} item(ns) · total {{ sessionTotal() | currency: 'BRL' }}</p>
+        </div>
+      </div>
+
+      <ul class="session-list">
+        @for (salary of sessionSalaries(); track salary.id) {
+          <li>
+            <div>
+              <strong>{{ salary.type }}{{ salary.description ? ' · ' + salary.description : '' }}</strong>
+              <p>
+                {{ salary.paymentDate | date: 'dd/MM/yyyy' }}
+                · {{ statusLabel(salary.status) }}
+              </p>
+            </div>
+            <span class="session-amount">{{ salary.amount | currency: 'BRL' }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
 </section>

@@ -1,0 +1,113 @@
+<section class="expenses-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Despesas</p>
+      <h1>Despesas fixas</h1>
+      <p class="subtitle">Cadastre e acompanhe gastos mensais recorrentes.</p>
+    </div>
+    <a class="btn btn-primary" routerLink="/monthly-expenses/new">Nova despesa</a>
+  </header>
+
+  <div class="panel filters">
+    <label>
+      <span>Ano</span>
+      <input type="number" [(ngModel)]="filterYear" min="1900" max="2100" />
+    </label>
+    <label>
+      <span>Mês</span>
+      <select [(ngModel)]="filterMonth">
+        <option [ngValue]="null">Todos</option>
+        @for (month of months; track month.value) {
+          <option [ngValue]="month.value">{{ month.label }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      <span>Categoria</span>
+      <select [(ngModel)]="filterCategory">
+        <option value="">Todas</option>
+        @for (category of categories; track category.value) {
+          <option [value]="category.value">{{ category.label }}</option>
+        }
+      </select>
+    </label>
+    <label>
+      <span>Status</span>
+      <select [(ngModel)]="filterStatus">
+        <option value="">Todos</option>
+        <option value="PENDING">Pendente</option>
+        <option value="PAID">Pago</option>
+      </select>
+    </label>
+    <div class="filter-actions">
+      <button type="button" class="btn btn-primary" [disabled]="loading()" (click)="loadExpenses()">
+        Filtrar
+      </button>
+      <button type="button" class="btn btn-ghost" [disabled]="loading()" (click)="clearFilters()">
+        Limpar
+      </button>
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-error" role="alert">
+      <strong>Erro</strong>
+      <p>{{ errorMessage() }}</p>
+    </div>
+  }
+
+  @if (loading()) {
+    <p class="state-message">Carregando...</p>
+  } @else if (expenses().length === 0) {
+    <p class="state-message">Nenhuma despesa encontrada para os filtros selecionados.</p>
+  } @else {
+    <div class="expense-grid">
+      @for (expense of expenses(); track expense.id) {
+        @let urgency = expenseDueUrgency(expense);
+        @let urgencyLabel = expenseDueLabel(expense);
+        <article
+          class="expense-card"
+          [class.due-soon]="urgency === 'soon'"
+          [class.due-overdue]="urgency === 'overdue'"
+        >
+          <div class="expense-card-top">
+            <span class="badge type">{{ categoryLabel(expense.category) }}</span>
+            <span
+              class="badge"
+              [class.paid]="expense.paymentStatus === 'PAID'"
+              [class.pending]="expense.paymentStatus === 'PENDING'"
+            >
+              {{ statusLabel(expense.paymentStatus) }}
+            </span>
+            @if (urgencyLabel) {
+              <span
+                class="badge"
+                [class.due-soon]="urgency === 'soon'"
+                [class.due-overdue]="urgency === 'overdue'"
+              >
+                {{ urgencyLabel }}
+              </span>
+            }
+          </div>
+          <p class="amount">{{ expense.amount | currency: 'BRL' }}</p>
+          <p
+            class="meta"
+            [class.due-soon]="urgency === 'soon'"
+            [class.due-overdue]="urgency === 'overdue'"
+          >
+            Vencimento em {{ expense.dueDate | date: 'dd/MM/yyyy' }}
+          </p>
+          <div class="card-actions">
+            <a class="btn btn-ghost" [routerLink]="['/monthly-expenses', expense.id, 'edit']">Editar</a>
+            @if (expense.paymentStatus === 'PENDING') {
+              <button type="button" class="btn btn-ghost" (click)="markAsPaid(expense)">
+                Marcar pago
+              </button>
+            }
+            <button type="button" class="btn btn-danger" (click)="deleteExpense(expense)">Excluir</button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>

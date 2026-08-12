@@ -1,0 +1,105 @@
+<section class="expense-form-page">
+  <header class="page-header">
+    <p class="eyebrow">Despesas</p>
+    <h1>{{ isEditMode ? 'Editar despesa' : 'Nova despesa' }}</h1>
+    <p class="subtitle">
+      @if (isEditMode) {
+        Atualize categoria, valor, data de vencimento e status.
+      } @else {
+        Adicione várias despesas nesta tela e volte à lista quando terminar.
+      }
+    </p>
+  </header>
+
+  @if (errorMessage()) {
+    <div class="alert alert-error" role="alert">
+      <strong>Erro</strong>
+      <p>{{ errorMessage() }}</p>
+    </div>
+  }
+
+  @if (successMessage()) {
+    <div class="alert alert-success" role="status">
+      <strong>Sucesso</strong>
+      <p>{{ successMessage() }}</p>
+    </div>
+  }
+
+  <form class="panel form" [formGroup]="form" (ngSubmit)="submit()">
+    <label>
+      <span>Categoria</span>
+      <select formControlName="category">
+        @for (category of categories; track category.value) {
+          <option [value]="category.value">{{ category.label }}</option>
+        }
+      </select>
+    </label>
+
+    <label>
+      <span>Valor</span>
+      <input type="number" formControlName="amount" min="0.01" step="0.01" placeholder="0,00" />
+      @if (form.controls.amount.touched && form.controls.amount.invalid) {
+        <small class="field-error">Informe um valor maior que zero.</small>
+      }
+    </label>
+
+    <label>
+      <span>Data de vencimento</span>
+      <input type="date" formControlName="dueDate" />
+      @if (form.controls.dueDate.touched && form.controls.dueDate.invalid) {
+        <small class="field-error">Informe a data de vencimento.</small>
+      }
+    </label>
+
+    <label>
+      <span>Status</span>
+      <select formControlName="paymentStatus">
+        <option value="PENDING">Pendente</option>
+        <option value="PAID">Pago</option>
+      </select>
+    </label>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="loading()">
+        @if (loading()) {
+          Salvando...
+        } @else if (isEditMode) {
+          Salvar
+        } @else {
+          Adicionar despesa
+        }
+      </button>
+      @if (isEditMode) {
+        <a class="btn btn-ghost" routerLink="/monthly-expenses">Cancelar</a>
+      } @else {
+        <a class="btn btn-ghost" routerLink="/monthly-expenses">Voltar para despesas fixas</a>
+      }
+    </div>
+  </form>
+
+  @if (!isEditMode && sessionExpenses().length > 0) {
+    <section class="panel session-summary" aria-live="polite">
+      <div class="session-summary-header">
+        <div>
+          <h2>Despesas adicionadas nesta sessão</h2>
+          <p>{{ sessionExpenses().length }} item(ns) · total {{ sessionTotal() | currency: 'BRL' }}</p>
+        </div>
+      </div>
+
+      <ul class="session-list">
+        @for (expense of sessionExpenses(); track expense.id) {
+          <li>
+            <div>
+              <strong>{{ categoryLabel(expense.category) }}</strong>
+              <p>
+                {{ expense.dueDate | date: 'dd/MM/yyyy' }}
+                · {{ statusLabel(expense.paymentStatus) }}
+              </p>
+            </div>
+            <span class="session-amount">{{ expense.amount | currency: 'BRL' }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</section>

@@ -1,0 +1,109 @@
+<section class="summary-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Visão geral</p>
+      <h1>Resumo do mês</h1>
+      <p class="subtitle">Receitas, despesas fixas, fatura do cartão e saldo consolidado.</p>
+    </div>
+  </header>
+
+  <div class="panel filters">
+    <label>
+      <span>Ano</span>
+      <input type="number" [(ngModel)]="filterYear" min="1900" max="2100" />
+    </label>
+    <label>
+      <span>Mês</span>
+      <select [(ngModel)]="filterMonth">
+        @for (month of months; track month.value) {
+          <option [ngValue]="month.value">{{ month.label }}</option>
+        }
+      </select>
+    </label>
+    <div class="filter-actions">
+      <button type="button" class="btn btn-primary" [disabled]="loading()" (click)="loadSummary()">
+        Atualizar
+      </button>
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-error" role="alert">
+      <strong>Erro</strong>
+      <p>{{ errorMessage() }}</p>
+    </div>
+  }
+
+  @if (loading()) {
+    <p class="state-message">Carregando resumo...</p>
+  }
+
+  @if (!loading() && summary(); as data) {
+    <div class="summary-grid">
+      <article class="summary-card">
+        <span class="label">Receitas</span>
+        <strong>{{ data.salariesTotal | currency: 'BRL' }}</strong>
+        <p>
+          {{ data.salariesReceivedCount }} recebidos
+          ({{ data.salariesReceived | currency: 'BRL' }}) ·
+          {{ data.salariesPendingCount }} pendentes
+          ({{ data.salariesPending | currency: 'BRL' }})
+        </p>
+      </article>
+
+      <article class="summary-card">
+        <span class="label">Despesas fixas</span>
+        <strong>{{ data.fixedExpensesTotal | currency: 'BRL' }}</strong>
+        <p>
+          {{ data.fixedExpensesPaidCount }} pagas
+          ({{ data.fixedExpensesPaid | currency: 'BRL' }}) ·
+          {{ data.fixedExpensesPendingCount }} pendentes
+          ({{ data.fixedExpensesPending | currency: 'BRL' }})
+        </p>
+      </article>
+
+      <a
+        class="summary-card clickable"
+        [routerLink]="['/credit-card-imports/month']"
+        [queryParams]="{ year: filterYear, month: filterMonth }"
+      >
+        <span class="label">Cartão de crédito</span>
+        <strong>{{ data.creditCardTotal | currency: 'BRL' }}</strong>
+        <p>{{ data.creditCardTransactionCount }} lançamentos da fatura · ver extrato</p>
+      </a>
+
+      <article class="summary-card balance" [class.negative]="isNegativeBalance(data.balance)">
+        <span class="label">Saldo</span>
+        <strong>{{ data.balance | currency: 'BRL' }}</strong>
+        <p>Receitas − despesas fixas − cartão</p>
+      </article>
+    </div>
+
+    <div class="bottom-grid">
+      <article class="panel pending-panel">
+        <h2>Pendências</h2>
+        <ul>
+          <li>
+            Salários pendentes:
+            <strong>{{ data.salariesPending | currency: 'BRL' }}</strong>
+            ({{ data.salariesPendingCount }})
+          </li>
+          <li>
+            Despesas pendentes:
+            <strong>{{ data.fixedExpensesPending | currency: 'BRL' }}</strong>
+            ({{ data.fixedExpensesPendingCount }})
+          </li>
+        </ul>
+      </article>
+
+      <article class="panel shortcuts-panel">
+        <h2>Atalhos</h2>
+        <div class="shortcuts">
+          <a class="btn btn-ghost" routerLink="/credit-card-imports">Importar CSV</a>
+          <a class="btn btn-ghost" routerLink="/monthly-expenses/new">Nova despesa</a>
+          <a class="btn btn-ghost" routerLink="/salaries/new">Novo salário</a>
+        </div>
+      </article>
+    </div>
+  }
+</section>
