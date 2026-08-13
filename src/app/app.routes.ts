@@ -1,4 +1,7 @@
 import { Routes } from '@angular/router';
+import { authGuard, guestGuard } from './core/guards/auth.guard';
+import { LoginComponent } from './features/auth/login.component';
+import { RegisterComponent } from './features/auth/register.component';
 import { CreditCardImportComponent } from './features/credit-card-import/credit-card-import.component';
 import { CreditCardImportsListComponent } from './features/credit-card-import/credit-card-imports-list.component';
 import { CreditCardImportDetailComponent } from './features/credit-card-import/credit-card-import-detail.component';
@@ -9,16 +12,38 @@ import { MonthlyExpenseFormComponent } from './features/monthly-expenses/monthly
 import { MonthlySummaryComponent } from './features/monthly-summary/monthly-summary.component';
 
 export const routes: Routes = [
+  { path: 'login', component: LoginComponent, canActivate: [guestGuard] },
+  { path: 'register', component: RegisterComponent, canActivate: [guestGuard] },
   { path: '', pathMatch: 'full', redirectTo: 'summary' },
-  { path: 'summary', component: MonthlySummaryComponent },
-  { path: 'credit-card-imports', component: CreditCardImportComponent },
-  { path: 'credit-card-imports/month', component: CreditCardImportsListComponent },
-  { path: 'credit-card-imports/:id/view', component: CreditCardImportDetailComponent },
-  { path: 'salaries', component: SalariesListComponent },
-  { path: 'salaries/new', component: SalaryFormComponent },
-  { path: 'salaries/:id/edit', component: SalaryFormComponent },
-  { path: 'monthly-expenses', component: MonthlyExpensesListComponent },
-  { path: 'monthly-expenses/new', component: MonthlyExpenseFormComponent },
-  { path: 'monthly-expenses/:id/edit', component: MonthlyExpenseFormComponent },
+  { path: 'summary', component: MonthlySummaryComponent, canActivate: [authGuard] },
+  { path: 'credit-card-imports', component: CreditCardImportComponent, canActivate: [authGuard] },
+  {
+    path: 'credit-card-imports/month',
+    component: CreditCardImportsListComponent,
+    canActivate: [authGuard]
+  },
+  {
+    path: 'credit-card-imports/:id/view',
+    component: CreditCardImportDetailComponent,
+    canActivate: [authGuard]
+  },
+  { path: 'salaries', component: SalariesListComponent, canActivate: [authGuard] },
+  { path: 'salaries/new', component: SalaryFormComponent, canActivate: [authGuard] },
+  { path: 'salaries/:id/edit', component: SalaryFormComponent, canActivate: [authGuard] },
+  {
+    path: 'monthly-expenses',
+    component: MonthlyExpensesListComponent,
+    canActivate: [authGuard]
+  },
+  {
+    path: 'monthly-expenses/new',
+    component: MonthlyExpenseFormComponent,
+    canActivate: [authGuard]
+  },
+  {
+    path: 'monthly-expenses/:id/edit',
+    component: MonthlyExpenseFormComponent,
+    canActivate: [authGuard]
+  },
   { path: '**', redirectTo: 'summary' }
 ];

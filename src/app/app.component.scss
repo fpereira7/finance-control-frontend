@@ -6,6 +6,11 @@
 }
 
 .topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
   padding: 1rem 1.25rem;
   border-bottom: 1px solid rgba(30, 64, 175, 0.1);
   background: rgba(255, 255, 255, 0.82);
@@ -38,10 +43,27 @@
   font-size: 0.85rem;
 }
 
+.user-area {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.user-name {
+  color: #1e3a8a;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
 .layout {
   display: grid;
   gap: 1rem;
   padding: 1rem 1.25rem 2rem;
+}
+
+.layout.auth-layout {
+  grid-template-columns: 1fr;
 }
 
 .side-nav {

@@ -7,15 +7,24 @@
         <p>Gestão financeira pessoal</p>
       </div>
     </div>
+
+    @if (isAuthenticated()) {
+      <div class="user-area">
+        <span class="user-name">{{ displayName() }}</span>
+        <button type="button" class="btn btn-ghost" (click)="logout()">Sair</button>
+      </div>
+    }
   </header>
 
-  <div class="layout">
-    <nav class="side-nav" aria-label="Principal">
-      <a routerLink="/summary" routerLinkActive="active">Resumo</a>
-      <a routerLink="/credit-card-imports" routerLinkActive="active">Fatura CSV</a>
-      <a routerLink="/salaries" routerLinkActive="active">Salários</a>
-      <a routerLink="/monthly-expenses" routerLinkActive="active">Despesas</a>
-    </nav>
+  <div class="layout" [class.auth-layout]="!isAuthenticated()">
+    @if (isAuthenticated()) {
+      <nav class="side-nav" aria-label="Principal">
+        <a routerLink="/summary" routerLinkActive="active">Resumo</a>
+        <a routerLink="/credit-card-imports" routerLinkActive="active">Fatura CSV</a>
+        <a routerLink="/salaries" routerLinkActive="active">Salários</a>
+        <a routerLink="/monthly-expenses" routerLinkActive="active">Despesas</a>
+      </nav>
+    }
 
     <main class="content">
       <router-outlet />
