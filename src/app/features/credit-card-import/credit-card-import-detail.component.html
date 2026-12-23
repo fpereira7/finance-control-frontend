@@ -22,6 +22,10 @@
   @if (!loading() && detail(); as data) {
     <div class="panel summary">
       <div>
+        <span class="label">Cartão</span>
+        <strong>{{ data.cardName }}</strong>
+      </div>
+      <div>
         <span class="label">Arquivo</span>
         <strong>{{ data.fileName }}</strong>
       </div>

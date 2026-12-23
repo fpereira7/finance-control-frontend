@@ -1,6 +1,7 @@
 export interface CreditCardImportResponse {
   importBatchId: number;
   fileName: string;
+  cardName: string;
   importedAt: string;
   referenceYear: number;
   referenceMonth: number;
@@ -11,6 +12,7 @@ export interface CreditCardImportResponse {
 export interface CreditCardImportSummary {
   importBatchId: number;
   fileName: string;
+  cardName: string;
   importedAt: string;
   referenceYear: number;
   referenceMonth: number;
@@ -29,6 +31,7 @@ export interface CreditCardTransaction {
 export interface CreditCardImportDetail {
   importBatchId: number;
   fileName: string;
+  cardName: string;
   importedAt: string;
   referenceYear: number;
   referenceMonth: number;
