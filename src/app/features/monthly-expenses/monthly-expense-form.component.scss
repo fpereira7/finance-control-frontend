@@ -58,6 +58,16 @@
   background: #fff;
 }
 
+.form .checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.form .checkbox input {
+  width: auto;
+}
+
 .field-error {
   color: #b91c1c;
 }
@@ -71,6 +81,17 @@
 
 .form-actions .btn {
   text-decoration: none;
+}
+
+.period-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 640px) {
+  .period-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .alert {

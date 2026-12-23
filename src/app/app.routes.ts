@@ -9,6 +9,7 @@ import { SalariesListComponent } from './features/salaries/salaries-list.compone
 import { SalaryFormComponent } from './features/salaries/salary-form.component';
 import { MonthlyExpensesListComponent } from './features/monthly-expenses/monthly-expenses-list.component';
 import { MonthlyExpenseFormComponent } from './features/monthly-expenses/monthly-expense-form.component';
+import { RecurringExpensesListComponent } from './features/recurring-expenses/recurring-expenses-list.component';
 import { MonthlySummaryComponent } from './features/monthly-summary/monthly-summary.component';
 
 export const routes: Routes = [
@@ -43,6 +44,11 @@ export const routes: Routes = [
   {
     path: 'monthly-expenses/:id/edit',
     component: MonthlyExpenseFormComponent,
+    canActivate: [authGuard]
+  },
+  {
+    path: 'recurring-expenses',
+    component: RecurringExpensesListComponent,
     canActivate: [authGuard]
   },
   { path: '**', redirectTo: 'summary' }

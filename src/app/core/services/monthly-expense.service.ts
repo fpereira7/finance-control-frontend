@@ -4,7 +4,9 @@ import { Observable } from 'rxjs';
 import {
   MonthlyExpense,
   MonthlyExpenseFilters,
-  MonthlyExpenseRequest
+  MonthlyExpenseRequest,
+  RecurrenceScope,
+  PaymentStatus
 } from '../models/monthly-expense.model';
 
 @Injectable({ providedIn: 'root' })
@@ -39,11 +41,19 @@ export class MonthlyExpenseService {
     return this.http.post<MonthlyExpense>(this.baseUrl, request);
   }
 
-  update(id: number, request: MonthlyExpenseRequest): Observable<MonthlyExpense> {
-    return this.http.put<MonthlyExpense>(`${this.baseUrl}/${id}`, request);
+  update(
+    id: number,
+    request: MonthlyExpenseRequest,
+    scope: RecurrenceScope = 'THIS'
+  ): Observable<MonthlyExpense> {
+    return this.http.put<MonthlyExpense>(`${this.baseUrl}/${id}`, request, { params: { scope } });
   }
 
-  delete(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/${id}`);
+  updatePaymentStatus(id: number, paymentStatus: PaymentStatus): Observable<MonthlyExpense> {
+    return this.http.patch<MonthlyExpense>(`${this.baseUrl}/${id}/payment-status`, { paymentStatus });
+  }
+
+  delete(id: number, scope: RecurrenceScope = 'THIS'): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${id}`, { params: { scope } });
   }
 }

@@ -15,15 +15,20 @@ export type PaymentStatus = 'PAID' | 'PENDING';
 
 export interface MonthlyExpense {
   id: number;
+  description: string | null;
   category: ExpenseCategory;
   amount: number;
   dueDate: string;
   paymentStatus: PaymentStatus;
+  recurringExpenseId: number | null;
   createdAt: string;
   updatedAt: string;
 }
 
+export type RecurrenceScope = 'THIS' | 'THIS_AND_FUTURE';
+
 export interface MonthlyExpenseRequest {
+  description: string | null;
   category: ExpenseCategory;
   amount: number;
   dueDate: string;

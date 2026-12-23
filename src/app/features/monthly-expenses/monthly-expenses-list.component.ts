@@ -8,7 +8,8 @@ import {
   EXPENSE_CATEGORY_OPTIONS,
   ExpenseCategory,
   MonthlyExpense,
-  PaymentStatus
+  PaymentStatus,
+  RecurrenceScope
 } from '../../core/models/monthly-expense.model';
 import { resolveApiErrorMessage } from '../../core/utils/api-error.util';
 import { DueUrgency, dueUrgency, dueUrgencyLabel } from '../../core/utils/due-date.util';
@@ -25,7 +26,9 @@ export class MonthlyExpensesListComponent implements OnInit {
 
   readonly expenses = signal<MonthlyExpense[]>([]);
   readonly loading = signal(false);
+  readonly updatingIds = signal<Set<number>>(new Set());
   readonly errorMessage = signal<string | null>(null);
+  readonly confirmingDeleteId = signal<number | null>(null);
   readonly categories = EXPENSE_CATEGORY_OPTIONS;
 
   filterYear: number | null = new Date().getFullYear();
@@ -83,42 +86,55 @@ export class MonthlyExpensesListComponent implements OnInit {
     this.loadExpenses();
   }
 
-  markAsPaid(expense: MonthlyExpense): void {
-    if (expense.paymentStatus === 'PAID' || this.loading()) {
+  setPaymentStatus(expense: MonthlyExpense, paymentStatus: PaymentStatus): void {
+    if (expense.paymentStatus === paymentStatus || this.isUpdating(expense.id)) {
       return;
     }
 
-    this.loading.set(true);
-    this.monthlyExpenseService
-      .update(expense.id, {
-        category: expense.category,
-        amount: expense.amount,
-        dueDate: expense.dueDate,
-        paymentStatus: 'PAID'
-      })
-      .subscribe({
-        next: () => this.loadExpenses(),
-        error: (error: HttpErrorResponse) => {
-          this.errorMessage.set(resolveApiErrorMessage(error, 'Falha ao atualizar status.'));
-          this.loading.set(false);
-        }
-      });
+    this.errorMessage.set(null);
+    this.updatingIds.update((ids) => new Set(ids).add(expense.id));
+    this.monthlyExpenseService.updatePaymentStatus(expense.id, paymentStatus).subscribe({
+      next: (updated) => {
+        this.expenses.update((items) =>
+          items.map((item) => (item.id === updated.id ? updated : item))
+        );
+        this.clearUpdating(expense.id);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.errorMessage.set(resolveApiErrorMessage(error, 'Falha ao atualizar status.'));
+        this.clearUpdating(expense.id);
+      }
+    });
+  }
+
+  isUpdating(id: number): boolean {
+    return this.updatingIds().has(id);
   }
 
   deleteExpense(expense: MonthlyExpense): void {
-    const label = this.categoryLabel(expense.category);
-    if (!confirm(`Excluir a despesa "${label}"?`)) {
+    if (expense.recurringExpenseId !== null) {
+      this.confirmingDeleteId.set(expense.id);
       return;
     }
+    if (confirm(`Excluir a despesa "${this.expenseName(expense)}"?`)) {
+      this.confirmDelete(expense, 'THIS');
+    }
+  }
 
+  confirmDelete(expense: MonthlyExpense, scope: RecurrenceScope): void {
+    this.confirmingDeleteId.set(null);
     this.loading.set(true);
-    this.monthlyExpenseService.delete(expense.id).subscribe({
+    this.monthlyExpenseService.delete(expense.id, scope).subscribe({
       next: () => this.loadExpenses(),
       error: (error: HttpErrorResponse) => {
         this.errorMessage.set(resolveApiErrorMessage(error, 'Falha ao excluir despesa.'));
         this.loading.set(false);
       }
     });
+  }
+
+  expenseName(expense: MonthlyExpense): string {
+    return expense.description || this.categoryLabel(expense.category);
   }
 
   categoryLabel(category: ExpenseCategory): string {
@@ -135,5 +151,13 @@ export class MonthlyExpensesListComponent implements OnInit {
 
   expenseDueLabel(expense: MonthlyExpense): string | null {
     return dueUrgencyLabel(expense);
+  }
+
+  private clearUpdating(id: number): void {
+    this.updatingIds.update((ids) => {
+      const next = new Set(ids);
+      next.delete(id);
+      return next;
+    });
   }
 }

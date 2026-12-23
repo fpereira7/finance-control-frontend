@@ -2,8 +2,8 @@
   <header class="page-header">
     <div>
       <p class="eyebrow">Despesas</p>
-      <h1>Despesas fixas</h1>
-      <p class="subtitle">Cadastre e acompanhe gastos mensais recorrentes.</p>
+      <h1>Despesas do mês</h1>
+      <p class="subtitle">Contas do período selecionado. Marque como paga sem sair desta tela.</p>
     </div>
     <a class="btn btn-primary" routerLink="/monthly-expenses/new">Nova despesa</a>
   </header>
@@ -61,53 +61,91 @@
   } @else if (expenses().length === 0) {
     <p class="state-message">Nenhuma despesa encontrada para os filtros selecionados.</p>
   } @else {
-    <div class="expense-grid">
-      @for (expense of expenses(); track expense.id) {
-        @let urgency = expenseDueUrgency(expense);
-        @let urgencyLabel = expenseDueLabel(expense);
-        <article
-          class="expense-card"
-          [class.due-soon]="urgency === 'soon'"
-          [class.due-overdue]="urgency === 'overdue'"
-        >
-          <div class="expense-card-top">
-            <span class="badge type">{{ categoryLabel(expense.category) }}</span>
-            <span
-              class="badge"
-              [class.paid]="expense.paymentStatus === 'PAID'"
-              [class.pending]="expense.paymentStatus === 'PENDING'"
+    <div class="table-wrap panel">
+      <table class="expenses-table">
+        <thead>
+          <tr>
+            <th>Despesa</th>
+            <th>Vencimento</th>
+            <th>Valor</th>
+            <th>Status</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (expense of expenses(); track expense.id) {
+            @let urgency = expenseDueUrgency(expense);
+            @let urgencyLabel = expenseDueLabel(expense);
+            <tr
+              [class.due-soon]="urgency === 'soon'"
+              [class.due-overdue]="urgency === 'overdue'"
             >
-              {{ statusLabel(expense.paymentStatus) }}
-            </span>
-            @if (urgencyLabel) {
-              <span
-                class="badge"
-                [class.due-soon]="urgency === 'soon'"
-                [class.due-overdue]="urgency === 'overdue'"
-              >
-                {{ urgencyLabel }}
-              </span>
-            }
-          </div>
-          <p class="amount">{{ expense.amount | currency: 'BRL' }}</p>
-          <p
-            class="meta"
-            [class.due-soon]="urgency === 'soon'"
-            [class.due-overdue]="urgency === 'overdue'"
-          >
-            Vencimento em {{ expense.dueDate | date: 'dd/MM/yyyy' }}
-          </p>
-          <div class="card-actions">
-            <a class="btn btn-ghost" [routerLink]="['/monthly-expenses', expense.id, 'edit']">Editar</a>
-            @if (expense.paymentStatus === 'PENDING') {
-              <button type="button" class="btn btn-ghost" (click)="markAsPaid(expense)">
-                Marcar pago
-              </button>
-            }
-            <button type="button" class="btn btn-danger" (click)="deleteExpense(expense)">Excluir</button>
-          </div>
-        </article>
-      }
+              <td>
+                <strong>{{ expenseName(expense) }}</strong>
+                @if (expense.description) {
+                  <span class="category">{{ categoryLabel(expense.category) }}</span>
+                }
+                @if (expense.recurringExpenseId !== null) {
+                  <span class="badge type">Fixa</span>
+                }
+                @if (urgencyLabel) {
+                  <span
+                    class="badge"
+                    [class.due-soon]="urgency === 'soon'"
+                    [class.due-overdue]="urgency === 'overdue'"
+                  >
+                    {{ urgencyLabel }}
+                  </span>
+                }
+              </td>
+              <td>{{ expense.dueDate | date: 'dd/MM/yyyy' }}</td>
+              <td class="amount">{{ expense.amount | currency: 'BRL' }}</td>
+              <td>
+                <span
+                  class="badge"
+                  [class.paid]="expense.paymentStatus === 'PAID'"
+                  [class.pending]="expense.paymentStatus === 'PENDING'"
+                >
+                  {{ statusLabel(expense.paymentStatus) }}
+                </span>
+              </td>
+              <td class="row-actions">
+                @if (confirmingDeleteId() === expense.id) {
+                  <button type="button" class="btn btn-danger" (click)="confirmDelete(expense, 'THIS')">
+                    Excluir só este mês
+                  </button>
+                  <button type="button" class="btn btn-danger" (click)="confirmDelete(expense, 'THIS_AND_FUTURE')">
+                    Este e os próximos
+                  </button>
+                  <button type="button" class="btn btn-ghost" (click)="confirmingDeleteId.set(null)">Cancelar</button>
+                } @else {
+                  @if (expense.paymentStatus === 'PENDING') {
+                    <button
+                      type="button"
+                      class="btn btn-primary"
+                      [disabled]="isUpdating(expense.id)"
+                      (click)="setPaymentStatus(expense, 'PAID')"
+                    >
+                      {{ isUpdating(expense.id) ? 'Salvando...' : 'Pago' }}
+                    </button>
+                  } @else {
+                    <button
+                      type="button"
+                      class="btn btn-ghost"
+                      [disabled]="isUpdating(expense.id)"
+                      (click)="setPaymentStatus(expense, 'PENDING')"
+                    >
+                      {{ isUpdating(expense.id) ? 'Salvando...' : 'Pendente' }}
+                    </button>
+                  }
+                  <a class="btn btn-ghost" [routerLink]="['/monthly-expenses', expense.id, 'edit']">Editar</a>
+                  <button type="button" class="btn btn-danger" (click)="deleteExpense(expense)">Excluir</button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
     </div>
   }
 </section>

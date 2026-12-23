@@ -1,0 +1,74 @@
+<section class="expenses-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Despesas</p>
+      <h1>Contas fixas</h1>
+      <p class="subtitle">
+        Lançadas sozinhas em cada mês. Para mudar valor ou vencimento, edite a despesa do mês e aplique aos próximos.
+      </p>
+    </div>
+    <a class="btn btn-primary" routerLink="/monthly-expenses/new">Nova conta fixa</a>
+  </header>
+
+  @if (errorMessage()) {
+    <div class="alert alert-error" role="alert">
+      <strong>Erro</strong>
+      <p>{{ errorMessage() }}</p>
+    </div>
+  }
+
+  @if (items().length > 0) {
+    <div class="table-wrap panel">
+      <table class="expenses-table">
+        <thead>
+          <tr>
+            <th>Conta</th>
+            <th>Dia</th>
+            <th>Valor</th>
+            <th>Período</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of items(); track item.id) {
+            <tr>
+              <td>
+                <strong>{{ name(item) }}</strong>
+                @if (item.description) {
+                  {{ categoryLabel(item) }}
+                }
+              </td>
+              <td>{{ item.dueDay }}</td>
+              <td class="amount">{{ item.amount | currency: 'BRL' }}</td>
+              <td>
+                {{ monthLabel(item.startMonth) }}
+                @if (item.endMonth) {
+                  até {{ monthLabel(item.endMonth) }}
+                } @else {
+                  em diante
+                }
+              </td>
+              <td>
+                <div class="row-actions">
+                  @if (item.endMonth) {
+                    <button type="button" class="btn btn-ghost" [disabled]="loading()" (click)="removeEnd(item)">
+                      Continuar sem fim
+                    </button>
+                  } @else {
+                    <button type="button" class="btn btn-danger" [disabled]="loading()" (click)="endThisMonth(item)">
+                      Encerrar
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (loading()) {
+    <p class="state-message">Carregando...</p>
+  } @else if (!errorMessage()) {
+    <p class="state-message">Nenhuma conta fixa cadastrada.</p>
+  }
+</section>

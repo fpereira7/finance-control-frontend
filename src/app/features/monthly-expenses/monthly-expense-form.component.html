@@ -4,9 +4,11 @@
     <h1>{{ isEditMode ? 'Editar despesa' : 'Nova despesa' }}</h1>
     <p class="subtitle">
       @if (isEditMode) {
-        Atualize categoria, valor, data de vencimento e status.
+        Atualize categoria, valor, data de vencimento e status deste mês.
+      } @else if (isRecurring) {
+        Cadastre uma vez. A conta aparece sozinha em cada mês, como pendente.
       } @else {
-        Adicione várias despesas nesta tela e volte à lista quando terminar.
+        Cadastre uma despesa avulsa de um único mês.
       }
     </p>
   </header>
@@ -26,6 +28,21 @@
   }
 
   <form class="panel form" [formGroup]="form" (ngSubmit)="submit()">
+    @if (!isEditMode) {
+      <label>
+        <span>Tipo</span>
+        <select formControlName="kind">
+          <option value="RECURRING">Conta fixa (todo mês)</option>
+          <option value="ONE_OFF">Despesa avulsa</option>
+        </select>
+      </label>
+    }
+
+    <label>
+      <span>Descrição (opcional)</span>
+      <input type="text" formControlName="description" maxlength="255" placeholder="Ex.: Internet de casa" />
+    </label>
+
     <label>
       <span>Categoria</span>
       <select formControlName="category">
@@ -43,21 +60,78 @@
       }
     </label>
 
-    <label>
-      <span>Data de vencimento</span>
-      <input type="date" formControlName="dueDate" />
-      @if (form.controls.dueDate.touched && form.controls.dueDate.invalid) {
-        <small class="field-error">Informe a data de vencimento.</small>
-      }
-    </label>
+    @if (isRecurring) {
+      <label>
+        <span>Dia de vencimento</span>
+        <input type="number" formControlName="dueDay" min="1" max="31" />
+        @if (form.controls.dueDay.touched && form.controls.dueDay.invalid) {
+          <small class="field-error">Informe um dia entre 1 e 31.</small>
+        }
+      </label>
 
-    <label>
-      <span>Status</span>
-      <select formControlName="paymentStatus">
-        <option value="PENDING">Pendente</option>
-        <option value="PAID">Pago</option>
-      </select>
-    </label>
+      <div class="period-grid">
+        <label>
+          <span>Mês inicial</span>
+          <select formControlName="startMonth">
+            @for (month of months; track month.value) {
+              <option [ngValue]="month.value">{{ month.label }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          <span>Ano inicial</span>
+          <input type="number" formControlName="startYear" min="1900" max="2100" />
+        </label>
+      </div>
+
+      <label class="checkbox">
+        <input type="checkbox" formControlName="hasEnd" />
+        <span>Tem data para acabar</span>
+      </label>
+
+      @if (form.controls.hasEnd.value) {
+        <div class="period-grid">
+          <label>
+            <span>Mês final</span>
+            <select formControlName="endMonth">
+              @for (month of months; track month.value) {
+                <option [ngValue]="month.value">{{ month.label }}</option>
+              }
+            </select>
+          </label>
+          <label>
+            <span>Ano final</span>
+            <input type="number" formControlName="endYear" min="1900" max="2100" />
+          </label>
+        </div>
+      }
+    } @else {
+      <label>
+        <span>Data de vencimento</span>
+        <input type="date" formControlName="dueDate" />
+        @if (form.controls.dueDate.touched && form.controls.dueDate.invalid) {
+          <small class="field-error">Informe a data de vencimento.</small>
+        }
+      </label>
+
+      <label>
+        <span>Status</span>
+        <select formControlName="paymentStatus">
+          <option value="PENDING">Pendente</option>
+          <option value="PAID">Pago</option>
+        </select>
+      </label>
+
+      @if (partOfRecurring()) {
+        <label>
+          <span>Aplicar alterações em</span>
+          <select formControlName="scope">
+            <option value="THIS">Só este mês</option>
+            <option value="THIS_AND_FUTURE">Este e os próximos meses pendentes</option>
+          </select>
+        </label>
+      }
+    }
 
     <div class="form-actions">
       <button type="submit" class="btn btn-primary" [disabled]="loading()">
@@ -65,6 +139,8 @@
           Salvando...
         } @else if (isEditMode) {
           Salvar
+        } @else if (isRecurring) {
+          Criar conta fixa
         } @else {
           Adicionar despesa
         }
@@ -72,7 +148,7 @@
       @if (isEditMode) {
         <a class="btn btn-ghost" routerLink="/monthly-expenses">Cancelar</a>
       } @else {
-        <a class="btn btn-ghost" routerLink="/monthly-expenses">Voltar para despesas fixas</a>
+        <a class="btn btn-ghost" routerLink="/monthly-expenses">Voltar para despesas</a>
       }
     </div>
   </form>
@@ -90,7 +166,7 @@
         @for (expense of sessionExpenses(); track expense.id) {
           <li>
             <div>
-              <strong>{{ categoryLabel(expense.category) }}</strong>
+              <strong>{{ expense.description || categoryLabel(expense.category) }}</strong>
               <p>
                 {{ expense.dueDate | date: 'dd/MM/yyyy' }}
                 · {{ statusLabel(expense.paymentStatus) }}
