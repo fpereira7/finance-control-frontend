@@ -15,6 +15,7 @@ export type ExpenseCategory =
   | 'LEISURE'
   | 'SUBSCRIPTIONS'
   | 'FEES'
+  | 'INVESTMENT'
   | 'OTHER';
 
 export type PaymentStatus = 'PAID' | 'PENDING';
@@ -65,5 +66,6 @@ export const EXPENSE_CATEGORY_OPTIONS: { value: ExpenseCategory; label: string }
   { value: 'LEISURE', label: 'Lazer' },
   { value: 'SUBSCRIPTIONS', label: 'Assinaturas' },
   { value: 'FEES', label: 'Taxas e IOF' },
+  { value: 'INVESTMENT', label: 'Investimento' },
   { value: 'OTHER', label: 'Outros' }
 ];
