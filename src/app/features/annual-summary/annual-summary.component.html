@@ -202,7 +202,12 @@
                     <div class="merchant">
                       <div>
                         <strong>{{ merchant.name }}</strong>
-                        <small>{{ merchant.transactionCount }} {{ merchant.transactionCount === 1 ? 'lançamento' : 'lançamentos' }}</small>
+                        <small>
+                          {{ merchant.transactionCount }} {{ merchant.transactionCount === 1 ? 'lançamento' : 'lançamentos' }}
+                          @if (merchant.refunded > 0) {
+                            · {{ merchant.refunded | currency: 'BRL' }} em estornos
+                          }
+                        </small>
                       </div>
                       <span>{{ merchant.total | currency: 'BRL' }}</span>
                       <select

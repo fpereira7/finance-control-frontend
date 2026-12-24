@@ -31,6 +31,8 @@ export interface MerchantSpending {
   name: string;
   category: ExpenseCategory;
   transactionCount: number;
+  /** Already subtracted from the total. */
+  refunded: number;
   total: number;
 }
 
