@@ -1,0 +1,237 @@
+<section class="annual-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Visão geral</p>
+      <h1>Visão anual</h1>
+      <p class="subtitle">Tudo o que entrou e saiu no ano, com o cartão no mês da fatura.</p>
+    </div>
+    <div class="year-picker" role="group" aria-label="Ano">
+      <button type="button" class="btn btn-ghost" aria-label="Ano anterior" [disabled]="year() <= 1900" (click)="changeYear(-1)">‹</button>
+      <strong aria-live="polite">{{ year() }}</strong>
+      <button type="button" class="btn btn-ghost" aria-label="Próximo ano" [disabled]="year() >= 2100" (click)="changeYear(1)">›</button>
+    </div>
+  </header>
+
+  @if (errorMessage()) {
+    <div class="alert" role="alert">
+      <strong>Erro</strong>
+      <p>{{ errorMessage() }}</p>
+    </div>
+  }
+
+  @if (summary(); as data) {
+    @if (isEmpty()) {
+      <p class="state-message">Nenhuma renda ou gasto em {{ data.year }}.</p>
+    } @else {
+      <div class="totals">
+        <article class="total-card">
+          <span class="label">Renda</span>
+          <strong>{{ data.incomeTotal | currency: 'BRL' }}</strong>
+          <p>Média de {{ data.averageIncome | currency: 'BRL' }} por mês</p>
+        </article>
+        <article class="total-card">
+          <span class="label">Gastos</span>
+          <strong>{{ data.expensesTotal | currency: 'BRL' }}</strong>
+          <p>Média de {{ data.averageExpenses | currency: 'BRL' }} por mês</p>
+        </article>
+        <article class="total-card balance" [class.negative]="data.balance < 0">
+          <span class="label">Saldo</span>
+          <strong>{{ data.balance | currency: 'BRL' }}</strong>
+          <p>Renda − despesas fixas − cartões</p>
+        </article>
+        <article class="total-card">
+          <span class="label">Guardado</span>
+          <strong>{{ data.savingsRate === null ? '—' : (data.savingsRate | number: '1.1-1') + '%' }}</strong>
+          <p>Parte da renda que não foi gasta</p>
+        </article>
+      </div>
+
+      @if (hasForecast()) {
+        <p class="note">Meses futuros aparecem como previsto e não entram nos totais nem nas médias.</p>
+      }
+
+      <article class="panel">
+        <div class="panel-header">
+          <h2>Renda e gastos por mês</h2>
+          <p class="legend">
+            <span><i class="income"></i>Renda</span>
+            <span><i class="expenses"></i>Gastos</span>
+          </p>
+        </div>
+        <div class="chart" aria-hidden="true">
+          @for (month of data.months; track month.month) {
+            <div class="chart-month" [class.forecast]="month.forecast">
+              <div class="bars">
+                <span
+                  class="income"
+                  [style.height.%]="monthHeight(month.income)"
+                  [title]="'Renda: ' + (month.income | currency: 'BRL')"
+                ></span>
+                <span
+                  class="expenses"
+                  [style.height.%]="monthHeight(month.expenses)"
+                  [title]="'Gastos: ' + (month.expenses | currency: 'BRL')"
+                ></span>
+              </div>
+              <small>{{ monthLabels[month.month - 1] }}</small>
+            </div>
+          }
+        </div>
+      </article>
+
+      <article class="panel">
+        <h2>Mês a mês</h2>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Tabela mês a mês">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Mês</th>
+                <th scope="col">Renda</th>
+                <th scope="col">Fixas</th>
+                @for (card of data.cardNames; track card) {
+                  <th scope="col">{{ card }}</th>
+                }
+                <th scope="col">Gastos</th>
+                <th scope="col">Saldo</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (month of data.months; track month.month) {
+                <tr [class.forecast]="month.forecast">
+                  <th scope="row">
+                    <a routerLink="/summary" [queryParams]="{ year: data.year, month: month.month }">
+                      {{ monthLabels[month.month - 1] }}
+                    </a>
+                    @if (month.forecast) {
+                      <small>previsto</small>
+                    }
+                  </th>
+                  <td>{{ month.income | number: '1.2-2' }}</td>
+                  <td>{{ month.fixedExpenses | number: '1.2-2' }}</td>
+                  @for (amount of month.cards; track $index) {
+                    <td>{{ amount | number: '1.2-2' }}</td>
+                  }
+                  <td>{{ month.expenses | number: '1.2-2' }}</td>
+                  <td [class.negative]="month.balance < 0">{{ month.balance | number: '1.2-2' }}</td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">Total</th>
+                <td>{{ data.incomeTotal | number: '1.2-2' }}</td>
+                <td>{{ data.fixedExpensesTotal | number: '1.2-2' }}</td>
+                @for (total of cardTotals(); track $index) {
+                  <td>{{ total | number: '1.2-2' }}</td>
+                }
+                <td>{{ data.expensesTotal | number: '1.2-2' }}</td>
+                <td [class.negative]="data.balance < 0">{{ data.balance | number: '1.2-2' }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h2>De onde veio a renda</h2>
+        @if (data.incomeSources.length === 0) {
+          <p class="note">Nenhuma renda cadastrada em {{ data.year }}.</p>
+        } @else {
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Tabela de rendas">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Origem</th>
+                  <th scope="col">Total</th>
+                  @for (label of monthLabels; track label) {
+                    <th scope="col">{{ label }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (source of data.incomeSources; track sourceLabel(source)) {
+                  <tr>
+                    <th scope="row">{{ sourceLabel(source) }}</th>
+                    <td class="strong">{{ source.total | number: '1.2-2' }}</td>
+                    @for (amount of source.months; track $index) {
+                      <td [class.forecast]="data.months[$index].forecast">
+                        {{ amount === 0 ? '–' : (amount | number: '1.2-2') }}
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </article>
+
+      <article class="panel">
+        <h2>Para onde foi o dinheiro</h2>
+        <p class="note">
+          Abra uma categoria para ver os estabelecimentos do cartão. Ao trocar a categoria de um deles,
+          todos os lançamentos dele mudam, inclusive os próximos.
+        </p>
+        <p class="saved" aria-live="polite">{{ savedMessage() }}</p>
+
+        <ul class="categories">
+          @for (item of data.categories; track item.category) {
+            <li>
+              <button
+                type="button"
+                class="category"
+                [disabled]="!hasMerchants(item)"
+                [attr.aria-expanded]="hasMerchants(item) ? openCategory() === item.category : null"
+                (click)="toggleCategory(item.category)"
+              >
+                <span class="category-name">{{ categoryLabel(item.category) }}</span>
+                <span class="category-bar"><i [style.width.%]="categoryWidth(item.total)"></i></span>
+                <strong>{{ item.total | currency: 'BRL' }}</strong>
+                <span class="chevron" aria-hidden="true">{{ hasMerchants(item) ? (openCategory() === item.category ? '▴' : '▾') : '' }}</span>
+              </button>
+
+              @if (openCategory() === item.category && hasMerchants(item)) {
+                <div class="merchants">
+                  @if (item.fixedExpenses !== 0) {
+                    <p class="note">
+                      Despesas fixas: {{ item.fixedExpenses | currency: 'BRL' }} ·
+                      Cartão: {{ item.creditCard | currency: 'BRL' }}
+                    </p>
+                  }
+                  @for (merchant of visibleMerchants(); track merchant.merchantKey) {
+                    <div class="merchant">
+                      <div>
+                        <strong>{{ merchant.name }}</strong>
+                        <small>{{ merchant.transactionCount }} {{ merchant.transactionCount === 1 ? 'lançamento' : 'lançamentos' }}</small>
+                      </div>
+                      <span>{{ merchant.total | currency: 'BRL' }}</span>
+                      <select
+                        #select
+                        [attr.aria-label]="'Categoria de ' + merchant.name"
+                        [disabled]="savingMerchant() !== null"
+                        (change)="changeCategory(merchant, select)"
+                      >
+                        @for (option of categories; track option.value) {
+                          <option [value]="option.value" [selected]="option.value === merchant.category">
+                            {{ option.label }}
+                          </option>
+                        }
+                      </select>
+                    </div>
+                  }
+                  @if (hiddenMerchants() > 0) {
+                    <button type="button" class="btn btn-ghost" (click)="showAllMerchants.set(true)">
+                      Mostrar mais {{ hiddenMerchants() }}
+                    </button>
+                  }
+                </div>
+              }
+            </li>
+          }
+        </ul>
+      </article>
+    }
+  } @else if (loading()) {
+    <p class="state-message">Carregando o ano...</p>
+  }
+</section>

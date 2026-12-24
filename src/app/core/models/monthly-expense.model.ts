@@ -9,6 +9,12 @@ export type ExpenseCategory =
   | 'EDUCATION'
   | 'HEALTH'
   | 'TRANSPORT'
+  | 'FOOD'
+  | 'GROCERIES'
+  | 'SHOPPING'
+  | 'LEISURE'
+  | 'SUBSCRIPTIONS'
+  | 'FEES'
   | 'OTHER';
 
 export type PaymentStatus = 'PAID' | 'PENDING';
@@ -53,5 +59,11 @@ export const EXPENSE_CATEGORY_OPTIONS: { value: ExpenseCategory; label: string }
   { value: 'EDUCATION', label: 'Educação' },
   { value: 'HEALTH', label: 'Saúde' },
   { value: 'TRANSPORT', label: 'Transporte' },
+  { value: 'FOOD', label: 'Alimentação' },
+  { value: 'GROCERIES', label: 'Mercado' },
+  { value: 'SHOPPING', label: 'Compras' },
+  { value: 'LEISURE', label: 'Lazer' },
+  { value: 'SUBSCRIPTIONS', label: 'Assinaturas' },
+  { value: 'FEES', label: 'Taxas e IOF' },
   { value: 'OTHER', label: 'Outros' }
 ];

@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MonthlySummaryService } from '../../core/services/monthly-summary.service';
 import { MonthlySummary } from '../../core/models/monthly-summary.model';
@@ -16,6 +16,7 @@ import { resolveApiErrorMessage } from '../../core/utils/api-error.util';
 })
 export class MonthlySummaryComponent implements OnInit {
   private readonly monthlySummaryService = inject(MonthlySummaryService);
+  private readonly route = inject(ActivatedRoute);
 
   readonly summary = signal<MonthlySummary | null>(null);
   readonly loading = signal(false);
@@ -40,6 +41,13 @@ export class MonthlySummaryComponent implements OnInit {
   ];
 
   ngOnInit(): void {
+    const params = this.route.snapshot.queryParamMap;
+    const year = Number(params.get('year'));
+    const month = Number(params.get('month'));
+    if (year >= 1900 && year <= 2100 && month >= 1 && month <= 12) {
+      this.filterYear = year;
+      this.filterMonth = month;
+    }
     this.loadSummary();
   }
 

@@ -29,8 +29,9 @@
     <label>
       <span>Tipo</span>
       <select formControlName="type">
-        <option value="CLT">CLT</option>
-        <option value="PJ">PJ</option>
+        @for (type of types; track type.value) {
+          <option [value]="type.value">{{ type.label }}</option>
+        }
       </select>
     </label>
 
@@ -94,7 +95,7 @@
         @for (salary of sessionSalaries(); track salary.id) {
           <li>
             <div>
-              <strong>{{ salary.type }}{{ salary.description ? ' · ' + salary.description : '' }}</strong>
+              <strong>{{ typeLabel(salary.type) }}{{ salary.description ? ' · ' + salary.description : '' }}</strong>
               <p>
                 {{ salary.paymentDate | date: 'dd/MM/yyyy' }}
                 · {{ statusLabel(salary.status) }}

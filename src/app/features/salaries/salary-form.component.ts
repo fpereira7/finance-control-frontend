@@ -4,7 +4,14 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { SalaryService } from '../../core/services/salary.service';
-import { Salary, SalaryRequest, SalaryStatus, SalaryType } from '../../core/models/salary.model';
+import {
+  SALARY_TYPE_OPTIONS,
+  Salary,
+  SalaryRequest,
+  SalaryStatus,
+  SalaryType,
+  salaryTypeLabel
+} from '../../core/models/salary.model';
 import { resolveApiErrorMessage } from '../../core/utils/api-error.util';
 
 @Component({
@@ -19,6 +26,9 @@ export class SalaryFormComponent implements OnInit {
   private readonly formBuilder = inject(FormBuilder);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+
+  readonly types = SALARY_TYPE_OPTIONS;
+  readonly typeLabel = salaryTypeLabel;
 
   readonly loading = signal(false);
   readonly errorMessage = signal<string | null>(null);

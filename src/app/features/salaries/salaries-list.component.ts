@@ -4,7 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { SalaryService } from '../../core/services/salary.service';
-import { Salary, SalaryStatus, SalaryType } from '../../core/models/salary.model';
+import {
+  SALARY_TYPE_OPTIONS,
+  Salary,
+  SalaryStatus,
+  SalaryType,
+  salaryTypeLabel
+} from '../../core/models/salary.model';
 import { resolveApiErrorMessage } from '../../core/utils/api-error.util';
 
 @Component({
@@ -26,6 +32,8 @@ export class SalariesListComponent implements OnInit {
   filterType: SalaryType | '' = '';
   filterStatus: SalaryStatus | '' = '';
 
+  readonly types = SALARY_TYPE_OPTIONS;
+  readonly typeLabel = salaryTypeLabel;
   readonly months = [
     { value: 1, label: 'Janeiro' },
     { value: 2, label: 'Fevereiro' },

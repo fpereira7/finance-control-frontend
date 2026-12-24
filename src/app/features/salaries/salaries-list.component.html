@@ -3,7 +3,7 @@
     <div>
       <p class="eyebrow">Receitas</p>
       <h1>Salários</h1>
-      <p class="subtitle">Cadastre e acompanhe pagamentos CLT e PJ.</p>
+      <p class="subtitle">Cadastre e acompanhe pagamentos CLT, PJ e freelance.</p>
     </div>
     <a class="btn btn-primary" routerLink="/salaries/new">Novo salário</a>
   </header>
@@ -26,8 +26,9 @@
       <span>Tipo</span>
       <select [(ngModel)]="filterType">
         <option value="">Todos</option>
-        <option value="CLT">CLT</option>
-        <option value="PJ">PJ</option>
+        @for (type of types; track type.value) {
+          <option [value]="type.value">{{ type.label }}</option>
+        }
       </select>
     </label>
     <label>
@@ -64,7 +65,7 @@
       @for (salary of salaries(); track salary.id) {
         <article class="salary-card">
           <div class="salary-card-top">
-            <span class="badge type">{{ salary.type }}</span>
+            <span class="badge type">{{ typeLabel(salary.type) }}</span>
             <span class="badge" [class.received]="salary.status === 'RECEIVED'" [class.pending]="salary.status === 'PENDING'">
               {{ statusLabel(salary.status) }}
             </span>

@@ -11,12 +11,14 @@ import { MonthlyExpensesListComponent } from './features/monthly-expenses/monthl
 import { MonthlyExpenseFormComponent } from './features/monthly-expenses/monthly-expense-form.component';
 import { RecurringExpensesListComponent } from './features/recurring-expenses/recurring-expenses-list.component';
 import { MonthlySummaryComponent } from './features/monthly-summary/monthly-summary.component';
+import { AnnualSummaryComponent } from './features/annual-summary/annual-summary.component';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent, canActivate: [guestGuard] },
   { path: 'register', component: RegisterComponent, canActivate: [guestGuard] },
   { path: '', pathMatch: 'full', redirectTo: 'summary' },
   { path: 'summary', component: MonthlySummaryComponent, canActivate: [authGuard] },
+  { path: 'annual-summary', component: AnnualSummaryComponent, canActivate: [authGuard] },
   { path: 'credit-card-imports', component: CreditCardImportComponent, canActivate: [authGuard] },
   {
     path: 'credit-card-imports/month',
