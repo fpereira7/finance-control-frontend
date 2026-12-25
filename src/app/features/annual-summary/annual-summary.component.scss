@@ -1,5 +1,6 @@
 $income: #2563eb;
 $expenses: #f47230;
+$invested: #0f9d76;
 
 .annual-page {
   display: grid;
@@ -86,7 +87,6 @@ h2 {
 
 .totals {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 0.85rem;
 }
 
@@ -157,6 +157,10 @@ h2 {
 
 .expenses {
   background: $expenses;
+}
+
+.invested {
+  background: $invested;
 }
 
 .chart {
@@ -325,6 +329,18 @@ td.negative {
 }
 
 @media (min-width: 720px) {
+  .totals {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .total-card {
+    grid-column: span 2;
+
+    &:nth-child(n + 4) {
+      grid-column: span 3;
+    }
+  }
+
   .category {
     grid-template-columns: 9rem minmax(0, 1fr) 8rem 1rem;
 

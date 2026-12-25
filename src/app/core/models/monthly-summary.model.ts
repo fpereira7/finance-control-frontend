@@ -13,5 +13,8 @@ export interface MonthlySummary {
   fixedExpensesPendingCount: number;
   creditCardTotal: number;
   creditCardTransactionCount: number;
+  /** Without what was invested. */
+  expensesTotal: number;
+  investedTotal: number;
   balance: number;
 }

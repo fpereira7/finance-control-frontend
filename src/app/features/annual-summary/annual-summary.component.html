@@ -34,15 +34,20 @@
           <strong>{{ data.expensesTotal | currency: 'BRL' }}</strong>
           <p>Média de {{ data.averageExpenses | currency: 'BRL' }} por mês</p>
         </article>
+        <article class="total-card">
+          <span class="label">Investido</span>
+          <strong>{{ data.investedTotal | currency: 'BRL' }}</strong>
+          <p>Não entra nos gastos</p>
+        </article>
         <article class="total-card balance" [class.negative]="data.balance < 0">
           <span class="label">Saldo</span>
           <strong>{{ data.balance | currency: 'BRL' }}</strong>
-          <p>Renda − despesas fixas − cartões</p>
+          <p>Renda − gastos − investido</p>
         </article>
         <article class="total-card">
           <span class="label">Guardado</span>
           <strong>{{ data.savingsRate === null ? '—' : (data.savingsRate | number: '1.1-1') + '%' }}</strong>
-          <p>Parte da renda que não foi gasta</p>
+          <p>Saldo e investido, em relação à renda</p>
         </article>
       </div>
 
@@ -52,10 +57,13 @@
 
       <article class="panel">
         <div class="panel-header">
-          <h2>Renda e gastos por mês</h2>
+          <h2>{{ hasInvestments() ? 'Renda, gastos e investido por mês' : 'Renda e gastos por mês' }}</h2>
           <p class="legend">
             <span><i class="income"></i>Renda</span>
             <span><i class="expenses"></i>Gastos</span>
+            @if (hasInvestments()) {
+              <span><i class="invested"></i>Investido</span>
+            }
           </p>
         </div>
         <div class="chart" aria-hidden="true">
@@ -72,6 +80,13 @@
                   [style.height.%]="monthHeight(month.expenses)"
                   [title]="'Gastos: ' + (month.expenses | currency: 'BRL')"
                 ></span>
+                @if (hasInvestments()) {
+                  <span
+                    class="invested"
+                    [style.height.%]="monthHeight(month.invested)"
+                    [title]="'Investido: ' + (month.invested | currency: 'BRL')"
+                  ></span>
+                }
               </div>
               <small>{{ monthLabels[month.month - 1] }}</small>
             </div>
@@ -81,6 +96,9 @@
 
       <article class="panel">
         <h2>Mês a mês</h2>
+        @if (hasInvestments()) {
+          <p class="note">Fixas e cartões mostram o valor cheio. Gastos é a soma deles sem o que foi investido.</p>
+        }
         <div class="table-scroll" tabindex="0" role="region" aria-label="Tabela mês a mês">
           <table>
             <thead>
@@ -92,6 +110,9 @@
                   <th scope="col">{{ card }}</th>
                 }
                 <th scope="col">Gastos</th>
+                @if (hasInvestments()) {
+                  <th scope="col">Investido</th>
+                }
                 <th scope="col">Saldo</th>
               </tr>
             </thead>
@@ -112,6 +133,9 @@
                     <td>{{ amount | number: '1.2-2' }}</td>
                   }
                   <td>{{ month.expenses | number: '1.2-2' }}</td>
+                  @if (hasInvestments()) {
+                    <td>{{ month.invested | number: '1.2-2' }}</td>
+                  }
                   <td [class.negative]="month.balance < 0">{{ month.balance | number: '1.2-2' }}</td>
                 </tr>
               }
@@ -125,6 +149,9 @@
                   <td>{{ total | number: '1.2-2' }}</td>
                 }
                 <td>{{ data.expensesTotal | number: '1.2-2' }}</td>
+                @if (hasInvestments()) {
+                  <td>{{ data.investedTotal | number: '1.2-2' }}</td>
+                }
                 <td [class.negative]="data.balance < 0">{{ data.balance | number: '1.2-2' }}</td>
               </tr>
             </tfoot>

@@ -3,7 +3,7 @@
     <div>
       <p class="eyebrow">Visão geral</p>
       <h1>Resumo do mês</h1>
-      <p class="subtitle">Receitas, despesas fixas, fatura do cartão e saldo consolidado.</p>
+      <p class="subtitle">Receitas, gastos, investimentos e saldo do mês.</p>
     </div>
   </header>
 
@@ -72,10 +72,22 @@
         <p>{{ data.creditCardTransactionCount }} lançamentos da fatura · ver extrato</p>
       </a>
 
+      <article class="summary-card">
+        <span class="label">Gastos</span>
+        <strong>{{ data.expensesTotal | currency: 'BRL' }}</strong>
+        <p>{{ data.investedTotal === 0 ? 'Despesas fixas + cartão' : 'Despesas fixas + cartão − investido' }}</p>
+      </article>
+
+      <article class="summary-card">
+        <span class="label">Investido</span>
+        <strong>{{ data.investedTotal | currency: 'BRL' }}</strong>
+        <p>Não entra nos gastos</p>
+      </article>
+
       <article class="summary-card balance" [class.negative]="isNegativeBalance(data.balance)">
         <span class="label">Saldo</span>
         <strong>{{ data.balance | currency: 'BRL' }}</strong>
-        <p>Receitas − despesas fixas − cartão</p>
+        <p>Receitas − gastos − investido</p>
       </article>
     </div>
 

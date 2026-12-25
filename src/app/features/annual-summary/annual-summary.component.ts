@@ -50,11 +50,16 @@ export class AnnualSummaryComponent implements OnInit {
   readonly categories = EXPENSE_CATEGORY_OPTIONS;
 
   readonly isEmpty = computed(() =>
-    (this.summary()?.months ?? []).every((month) => month.income === 0 && month.expenses === 0)
+    (this.summary()?.months ?? []).every(
+      (month) => month.income === 0 && month.expenses === 0 && month.invested === 0
+    )
+  );
+  readonly hasInvestments = computed(() =>
+    (this.summary()?.months ?? []).some((month) => month.invested !== 0)
   );
   readonly hasForecast = computed(() =>
     (this.summary()?.months ?? []).some(
-      (month) => month.forecast && (month.income !== 0 || month.expenses !== 0)
+      (month) => month.forecast && (month.income !== 0 || month.expenses !== 0 || month.invested !== 0)
     )
   );
   readonly cardTotals = computed(() =>
@@ -64,8 +69,11 @@ export class AnnualSummaryComponent implements OnInit {
         .reduce((sum, month) => sum + month.cards[index], 0)
     )
   );
-  private readonly highestMonth= computed(() =>
-    Math.max(1, ...(this.summary()?.months ?? []).flatMap((month) => [month.income, month.expenses]))
+  private readonly highestMonth = computed(() =>
+    Math.max(
+      1,
+      ...(this.summary()?.months ?? []).flatMap((month) => [month.income, month.expenses, month.invested])
+    )
   );
   private readonly highestCategory = computed(() =>
     Math.max(1, ...(this.summary()?.categories ?? []).map((item) => item.total))

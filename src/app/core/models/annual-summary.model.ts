@@ -8,7 +8,9 @@ export interface AnnualMonth {
   fixedExpenses: number;
   /** Same order as AnnualSummary.cardNames. */
   cards: number[];
+  /** Without what was invested. */
   expenses: number;
+  invested: number;
   balance: number;
 }
 
@@ -42,8 +44,11 @@ export interface AnnualSummary {
   incomeTotal: number;
   fixedExpensesTotal: number;
   creditCardTotal: number;
+  /** Without what was invested. */
   expensesTotal: number;
+  investedTotal: number;
   balance: number;
+  /** Counts the investments as saved. */
   savingsRate: number | null;
   averageIncome: number;
   averageExpenses: number;
