@@ -10,11 +10,11 @@
   <div class="panel filters">
     <label>
       <span>Ano</span>
-      <input type="number" [(ngModel)]="filterYear" min="1900" max="2100" />
+      <input type="number" [(ngModel)]="filterYear" min="1900" max="2100" (change)="loadSummary()" />
     </label>
     <label>
       <span>Mês</span>
-      <select [(ngModel)]="filterMonth">
+      <select [(ngModel)]="filterMonth" (ngModelChange)="loadSummary()">
         @for (month of months; track month.value) {
           <option [ngValue]="month.value">{{ month.label }}</option>
         }
@@ -81,7 +81,7 @@
       <article class="summary-card">
         <span class="label">Investido</span>
         <strong>{{ data.investedTotal | currency: 'BRL' }}</strong>
-        <p>Não entra nos gastos</p>
+        <p>{{ data.investedTotal === 0 ? 'Nenhum investimento neste mês' : 'Não entra nos gastos' }}</p>
       </article>
 
       <article class="summary-card balance" [class.negative]="isNegativeBalance(data.balance)">

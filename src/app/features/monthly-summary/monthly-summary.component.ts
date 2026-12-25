@@ -3,6 +3,7 @@ import { CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
+import { Subscription } from 'rxjs';
 import { MonthlySummaryService } from '../../core/services/monthly-summary.service';
 import { MonthlySummary } from '../../core/models/monthly-summary.model';
 import { resolveApiErrorMessage } from '../../core/utils/api-error.util';
@@ -17,6 +18,7 @@ import { resolveApiErrorMessage } from '../../core/utils/api-error.util';
 export class MonthlySummaryComponent implements OnInit {
   private readonly monthlySummaryService = inject(MonthlySummaryService);
   private readonly route = inject(ActivatedRoute);
+  private request?: Subscription;
 
   readonly summary = signal<MonthlySummary | null>(null);
   readonly loading = signal(false);
@@ -52,10 +54,11 @@ export class MonthlySummaryComponent implements OnInit {
   }
 
   loadSummary(): void {
+    this.request?.unsubscribe();
     this.loading.set(true);
     this.errorMessage.set(null);
 
-    this.monthlySummaryService.getSummary(this.filterYear, this.filterMonth).subscribe({
+    this.request = this.monthlySummaryService.getSummary(this.filterYear, this.filterMonth).subscribe({
       next: (summary) => {
         this.summary.set(summary);
         this.loading.set(false);
